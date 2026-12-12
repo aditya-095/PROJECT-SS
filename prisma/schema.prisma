@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TENANT
+  OWNER
+}
+
+enum Gender {
+  BOYS
+  GIRLS
+}
+
+enum ListingType {
+  WHOLE_HOUSE
+  HOSTEL_BED
+}
+
+enum HouseCategory {
+  ONE_BHK
+  TWO_BHK
+  STUDIO
+  SINGLE_ROOM
+  PG_HOSTEL
+}
+
+enum Furnishing {
+  FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+
+enum ListingStatus {
+  AVAILABLE
+  RENTED
+  HIDDEN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+  EXPIRED
+}
+
+model User {
+  id                        String    @id @default(cuid())
+  name                      String
+  email                     String    @unique
+  passwordHash              String
+  role                      Role
+  gender                    Gender?
+  phone                     String
+  whatsapp                  String
+  emailVerified             Boolean   @default(true)
+  verificationCode          String?
+  verificationCodeExpiresAt DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  listings Listing[]
+  bookings Booking[]
+}
+
+model Listing {
+  id              String        @id @default(cuid())
+  ownerId         String
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  listingType     ListingType
+  houseCategory   HouseCategory
+  gender          Gender?
+  city            String
+  locality        String
+  monthlyRent     Int
+  securityDeposit Int
+  maintenance     Int           @default(0)
+  furnishing      Furnishing
+  bedrooms        Int           @default(1)
+  bathrooms       Int           @default(1)
+  floorInfo       String?
+  bedCount        Int           @default(1)
+  photos          String[]
+  status          ListingStatus @default(AVAILABLE)
+  lastConfirmedAt DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  bookings Booking[]
+
+  @@index([city, locality])
+  @@index([status, lastConfirmedAt])
+  @@index([ownerId])
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  listingId    String
+  listing      Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  tenantId     String
+  tenant       User          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status       BookingStatus @default(PENDING)
+  message      String?
+  confirmToken String        @unique
+  declineToken String        @unique
+  tokenUsedAt  DateTime?
+  expiresAt    DateTime
+  respondedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([tenantId, status])
+  @@index([listingId, status])
+  @@index([expiresAt])
+}
