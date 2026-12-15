@@ -73,6 +73,47 @@ export async function sendVerificationCodeEmail(params: {
   });
 }
 
+export async function sendPasswordResetCodeEmail(params: {
+  to: string;
+  name: string;
+  code: string;
+}): Promise<SendEmailResult> {
+  const subject = `${params.code} is your Side Street password reset code`;
+  const text = [
+    `Hello ${params.name},`,
+    ``,
+    `Your Side Street password reset code is: ${params.code}`,
+    ``,
+    `This code expires in 15 minutes. Enter it on Side Street to choose a new password.`,
+    `If you did not request a password reset, you can safely ignore this email.`,
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: Georgia, serif; background: #F6F2EA; padding: 28px; color: #1C201D;">
+      <div style="max-width: 520px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E4DDD0; border-radius: 16px; padding: 28px;">
+        <p style="font-family: sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #767B73; margin: 0;">Side Street · Password Reset</p>
+        <h1 style="font-size: 24px; font-weight: 500; margin: 10px 0 8px;">Reset your password</h1>
+        <p style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #5E645D; margin: 0 0 20px;">
+          Hello ${params.name}, enter the 6-digit code below on Side Street to set a new password for your account:
+        </p>
+        <div style="font-family: monospace; font-size: 32px; font-weight: 700; letter-spacing: 0.25em; text-align: center; background: #EEF4F0; color: #193B32; border: 1px solid #CDE0D5; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+          ${params.code}
+        </div>
+        <p style="font-family: sans-serif; font-size: 12px; color: #767B73; margin: 0;">
+          This code expires in 15 minutes. If you didn&apos;t request this, you can safely ignore this email.
+        </p>
+      </div>
+    </div>
+  `;
+
+  return sendMailSafe({
+    to: params.to,
+    subject,
+    text,
+    html,
+  });
+}
+
 async function sendMailSafe(options: {
   to: string;
   subject: string;

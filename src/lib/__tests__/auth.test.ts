@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { signSessionToken, verifySessionToken } from "@/lib/auth";
 import {
+  forgotPasswordSchema,
   resendOtpSchema,
+  resetPasswordSchema,
   signupSchema,
   verifyEmailSchema,
 } from "@/lib/validations/auth";
@@ -81,5 +83,38 @@ describe("Phase 1 Auth & Validation", () => {
     expect(
       resendOtpSchema.safeParse({ email: "user@gmail.com" }).success
     ).toBe(true);
+  });
+
+  it("validates forgot-password and reset-password payloads", () => {
+    expect(
+      forgotPasswordSchema.safeParse({ email: "USER@GMAIL.COM" }).success
+    ).toBe(true);
+    expect(
+      forgotPasswordSchema.safeParse({ email: "not-an-email" }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: "user@gmail.com",
+        code: "654321",
+        newPassword: "newpassword123",
+      }).success
+    ).toBe(true);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: "user@gmail.com",
+        code: "123",
+        newPassword: "newpassword123",
+      }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: "user@gmail.com",
+        code: "654321",
+        newPassword: "short",
+      }).success
+    ).toBe(false);
   });
 });

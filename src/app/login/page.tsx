@@ -88,9 +88,21 @@ function LoginForm() {
       </label>
 
       <label className="block">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#767B73]">
-          Password
-        </span>
+        <div className="flex items-center justify-between">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#767B73]">
+            Password
+          </span>
+          <Link
+            href={
+              email.trim()
+                ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                : "/forgot-password"
+            }
+            className="text-xs font-medium text-[#193B32] underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <input
           type="password"
           required
